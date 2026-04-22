@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和語辞典 — Japanese Process Glossary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Lora:ital,wght@0,400;0,600;1,400&family=Karla:wght@300;400;600;700&family=Noto+Serif+JP:wght@200;300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  /* pastels */
+  --peach:    #ffe8dc; --peach-2:   #ffcfb8; --peach-ink: #b8573a;
+  --lavender: #ece6fa; --lavender-2:#d5c9f5; --lavender-ink:#6b4fa0;
+  --sky:      #dbeeff; --sky-2:     #bcd8fa; --sky-ink:   #2d6ca8;
+  --blush:    #fde4ec; --blush-2:   #f8c6d8; --blush-ink: #a83060;
+  --sage:     #dcf0e4; --sage-2:    #bfdfcc; --sage-ink:  #2e7850;
+  --butter:   #fdf2d0; --butter-2:  #fae8a8; --butter-ink:#8c6820;
+  --rose:     #fce8f0; --rose-2:    #f5cce0; --rose-ink:  #9c3060;
+  --cloud:    #eef2fa; --cloud-2:   #dce4f5; --cloud-ink: #4060a0;
+
+  /* neutrals */
+  --bg:       #faf8f5;
+  --surface:  #ffffff;
+  --sidebar:  #fff9f5;
+  --ink:      #2a1f1a;
+  --ink2:     #5c4a3f;
+  --ink3:     #9c8878;
+  --border:   rgba(180,150,130,0.15);
+  --shadow-sm:0 2px 12px rgba(150,110,90,0.10);
+  --shadow-md:0 8px 40px rgba(140,100,80,0.14);
+  --shadow-lg:0 20px 60px rgba(120,90,70,0.18);
+}
+
+/* ═══════════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Karla', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+}
+
+/* ═══════════════════════════════════════════════
+   SAKURA PETALS
+═══════════════════════════════════════════════ */
+.petals-layer {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+
+.petal {
+  position: absolute;
+  top: -40px;
+  width: 14px; height: 18px;
+  background: radial-gradient(ellipse at 40% 35%, #ffd6e8 0%, #f8b8d0 60%, #e898b8 100%);
+  border-radius: 80% 20% 80% 20% / 70% 30% 70% 30%;
+  opacity: 0;
+  animation: petalFall linear infinite;
+}
+.petal::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.5) 0%, transparent 60%);
+  border-radius: inherit;
+}
+@keyframes petalFall {
+  0%   { transform: translateX(0) translateY(0) rotate(0deg) scale(1); opacity: 0; }
+  5%   { opacity: .7; }
+  90%  { opacity: .4; }
+  100% { transform: translateX(var(--drift,40px)) translateY(105vh) rotate(var(--spin,360deg)) scale(.7); opacity: 0; }
+}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════ */
+.sidebar {
+  width: 232px; flex-shrink: 0;
+  background: var(--sidebar);
+  border-right: 1.5px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; left: 0; top: 0; bottom: 0;
+  z-index: 50;
+  padding: 0 0 24px;
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  padding: 28px 22px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.logo-kanji {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 28px; font-weight: 200;
+  color: var(--peach-ink);
+  letter-spacing: .12em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.logo-title {
+  font-family: 'Abril Fatface', serif;
+  font-size: 13px;
+  color: var(--ink2);
+  letter-spacing: .05em;
+  line-height: 1.3;
+}
+.logo-sub {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--ink3); margin-top: 2px;
+}
+
+/* Progress */
+.sidebar-progress {
+  margin: 0 16px 16px;
+  background: var(--peach);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.progress-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--peach-ink); margin-bottom: 8px;
+  display: flex; justify-content: space-between;
+}
+.progress-bar-track {
+  background: var(--peach-2);
+  border-radius: 99px; height: 6px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--peach-ink), #e87050);
+  transition: width .5s ease;
+  width: 0%;
+}
+
+/* Search */
+.sidebar-search {
+  margin: 0 16px 8px;
+  position: relative;
+}
+.sidebar-search input {
+  width: 100%;
+  padding: 9px 12px 9px 34px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-family: 'Karla', sans-serif;
+  font-size: 13px; color: var(--ink);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.sidebar-search input::placeholder { color: var(--ink3); }
+.sidebar-search input:focus {
+  border-color: var(--peach-ink);
+  box-shadow: 0 0 0 3px rgba(184,87,58,.1);
+}
+.sidebar-search svg {
+  position: absolute; left: 10px; top: 50%;
+  transform: translateY(-50%); color: var(--ink3);
+  pointer-events: none;
+}
+
+/* Nav groups */
+.nav-section-label {
+  font-size: 9px; font-weight: 700;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--ink3); padding: 12px 22px 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 18px;
+  cursor: pointer;
+  border-radius: 10px;
+  margin: 1px 10px;
+  font-size: 13px; font-weight: 600;
+  color: var(--ink2);
+  transition: all .2s;
+  position: relative;
+}
+.nav-item:hover { background: var(--peach); color: var(--peach-ink); }
+.nav-item.active {
+  background: var(--peach);
+  color: var(--peach-ink);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute; left: -10px;
+  top: 50%; transform: translateY(-50%);
+  width: 3px; height: 22px;
+  background: var(--peach-ink);
+  border-radius: 99px;
+}
+.nav-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.nav-count {
+  margin-left: auto;
+  font-size: 10px; font-weight: 700;
+  background: rgba(0,0,0,.06);
+  border-radius: 99px;
+  padding: 1px 7px;
+  color: inherit;
+}
+
+/* ═══════════════════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════════════════ */
+.main {
+  margin-left: 232px;
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hero */
+.hero {
+  padding: 48px 48px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, #fff5f0 0%, #fdf0f8 35%, #f0f5ff 70%, #f5fff5 100%);
+  z-index: 0;
+}
+.hero-content { position: relative; z-index: 1; }
+.hero-eyebrow {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 14px; font-weight: 300;
+  letter-spacing: .3em; color: var(--ink3);
+  margin-bottom: 8px;
+}
+.hero-title {
+  font-family: 'Abril Fatface', serif;
+  font-size: clamp(30px, 4vw, 48px);
+  color: var(--ink);
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.hero-title span { color: var(--peach-ink); font-style: italic; }
+.hero-desc {
+  font-size: 15px; font-weight: 300; line-height: 1.8;
+  color: var(--ink2); max-width: 560px;
+}
+.hero-stats {
+  display: flex; gap: 28px; margin-top: 20px; flex-wrap: wrap;
+}
+.hero-stat {
+  display: flex; flex-direction: column;
+  gap: 2px;
+}
+.hero-stat-num {
+  font-family: 'Abril Fatface', serif;
+  font-size: 28px; color: var(--peach-ink); line-height: 1;
+}
+.hero-stat-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--ink3);
+}
+.hero-divider {
+  width: 1px; background: var(--border); align-self: stretch; margin: 4px 0;
+}
+
+/* Filter chips (top of grid) */
+.grid-header {
+  padding: 0 48px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.view-label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--ink3);
+}
+.result-count {
+  font-size: 12px; color: var(--ink3);
+}
+.result-count strong { color: var(--peach-ink); }
+
+/* ═══════════════════════════════════════════════
+   FLIP CARD GRID
+═══════════════════════════════════════════════ */
+.cards-container {
+  padding: 0 48px 80px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+/* Flip Card */
+.flip-card {
+  perspective: 1000px;
+  height: 220px;
+  cursor: pointer;
+  animation: cardIn .4s ease both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.flip-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .55s cubic-bezier(.4,0,.2,1);
+  border-radius: 20px;
+}
+.flip-card:hover .flip-inner,
+.flip-card.flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-card.locked .flip-inner { transform: none !important; }
+
+.flip-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+/* Front face */
+.flip-front {
+  background: var(--surface);
+  padding: 22px;
+  justify-content: space-between;
+}
+.front-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.card-cat-badge {
+  font-size: 9px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 99px;
+}
+.learn-btn {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all .2s;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.learn-btn:hover { border-color: var(--sage-ink); color: var(--sage-ink); }
+.learn-btn.learned {
+  background: var(--sage);
+  border-color: var(--sage-ink);
+  color: var(--sage-ink);
+}
+.front-kanji {
+  font-family: 'Noto Serif JP', serif;
+  font-weight: 200;
+  font-size: 52px;
+  line-height: 1;
+  text-align: center;
+  transition: transform .3s;
+}
+.flip-card:hover .front-kanji { transform: scale(1.05); }
+.front-bottom {}
+.front-term {
+  font-family: 'Abril Fatface', serif;
+  font-size: 18px;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+.front-romaji {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--ink3);
+}
+.front-hint {
+  font-size: 9px; color: var(--ink3);
+  text-align: right; margin-top: 8px;
+  display: flex; align-items: center; gap: 4px; justify-content: flex-end;
+  opacity: .6;
+}
+
+/* Back face */
+.flip-back {
+  transform: rotateY(180deg);
+  padding: 18px 20px;
+  justify-content: space-between;
+}
+.back-meaning {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 13px;
+  opacity: .75;
+  margin-bottom: 8px;
+}
+.back-desc {
+  font-size: 12.5px;
+  line-height: 1.65;
+  font-weight: 400;
+  flex: 1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+}
+.back-cta {
+  margin-top: 10px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px;
+  opacity: .7;
+}
+
+/* ═══════════════════════════════════════════════
+   DETAIL PANEL (slide-in drawer)
+═══════════════════════════════════════════════ */
+.panel-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(42,31,26,.3);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s;
+}
+.panel-backdrop.open { opacity: 1; pointer-events: all; }
+
+.detail-panel {
+  position: fixed; right: 0; top: 0; bottom: 0;
+  width: min(520px, 95vw);
+  background: var(--surface);
+  z-index: 201;
+  transform: translateX(100%);
+  transition: transform .4s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto;
+  box-shadow: -8px 0 60px rgba(120,90,70,.18);
+  display: flex; flex-direction: column;
+}
+.detail-panel.open { transform: translateX(0); }
+
+.panel-hero {
+  padding: 40px 36px 28px;
+  position: relative;
+  overflow: hidden;
+}
+.panel-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.5);
+  background: rgba(255,255,255,.2);
+  color: white; font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.panel-close:hover { background: rgba(255,255,255,.4); }
+
+.panel-kanji {
+  font-family: 'Noto Serif JP', serif;
+  font-weight: 200;
+  font-size: 80px;
+  color: rgba(255,255,255,.9);
+  line-height: 1;
+  margin-bottom: 10px;
+  text-shadow: 0 4px 20px rgba(0,0,0,.15);
+}
+.panel-cat-badge {
+  display: inline-block;
+  background: rgba(255,255,255,.25);
+  color: white;
+  font-size: 9px; font-weight: 700;
+  letter-spacing: .15em; text-transform: uppercase;
+  padding: 4px 12px; border-radius: 99px;
+  margin-bottom: 10px;
+}
+.panel-term {
+  font-family: 'Abril Fatface', serif;
+  font-size: 32px; color: white;
+  line-height: 1.1; margin-bottom: 4px;
+}
+.panel-romaji {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(255,255,255,.7);
+}
+.panel-meaning-chip {
+  display: inline-block;
+  margin-top: 12px;
+  background: rgba(255,255,255,.2);
+  border: 1px solid rgba(255,255,255,.35);
+  color: white;
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 14px;
+  padding: 6px 16px; border-radius: 99px;
+}
+
+.panel-body { padding: 28px 36px 40px; flex: 1; }
+
+.panel-section { margin-bottom: 24px; }
+.panel-section-label {
+  font-size: 9px; font-weight: 700;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--ink3); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-section-label::after {
+  content: ''; flex: 1; height: 1px;
+  background: var(--border);
+}
+.panel-section p {
+  font-size: 14.5px; line-height: 1.8;
+  font-weight: 300; color: var(--ink);
+}
+.panel-example-box {
+  background: var(--cloud);
+  border-radius: 14px;
+  padding: 16px 18px;
+  font-size: 13.5px; line-height: 1.75;
+  color: var(--ink2);
+  border-left: 3px solid var(--panel-acc, #6b8fc0);
+  font-style: italic;
+}
+.panel-key-points { display: flex; flex-direction: column; gap: 8px; }
+.key-point {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px; line-height: 1.5;
+}
+.key-point-icon {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; flex-shrink: 0;
+  margin-top: 1px;
+}
+.panel-related { display: flex; flex-wrap: wrap; gap: 8px; }
+.related-tag {
+  font-size: 12px; font-weight: 600;
+  padding: 5px 14px; border-radius: 99px;
+  cursor: pointer;
+  transition: all .2s;
+  border: 1.5px solid transparent;
+}
+.related-tag:hover { opacity: .75; }
+
+/* SVG Diagrams */
+.diagram-wrap {
+  background: linear-gradient(135deg, #fafafa, #f5f5f5);
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px;
+}
+.diagram-title {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--ink3);
+}
+
+/* ═══════════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════════ */
+.empty-state {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--ink3);
+}
+.empty-kanji {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 64px; font-weight: 200;
+  opacity: .2; display: block; margin-bottom: 16px;
+}
+.empty-text { font-family: 'Lora', serif; font-style: italic; font-size: 18px; }
+
+/* ═══════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #e0ccc0; border-radius: 99px; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .sidebar { width: 0; overflow: hidden; }
+  .main { margin-left: 0; }
+  .hero, .grid-header, .cards-container { padding-left: 20px; padding-right: 20px; }
+  .cards-container { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .flip-card { height: 200px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── SAKURA PETALS ────────────────────────── -->
+<div class="petals-layer" id="petals"></div>
+
+<!-- ── SIDEBAR ─────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-kanji">和語辞典</div>
+    <div class="logo-title">Japanese Process<br>Engineering</div>
+    <div class="logo-sub">Glossary &amp; Reference</div>
+  </div>
+
+  <div class="sidebar-search">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="Search terms…">
+  </div>
+
+  <div class="sidebar-progress">
+    <div class="progress-label">
+      <span>Learned</span>
+      <span id="learnedLabel">0 / 27</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">Categories</div>
+  <div class="nav-item active" data-cat="all" onclick="setFilter('all',this)">
+    <span class="nav-dot" style="background:#f0b0a0"></span>
+    All Terms
+    <span class="nav-count" id="cnt-all">27</span>
+  </div>
+  <div class="nav-item" data-cat="waste" onclick="setFilter('waste',this)">
+    <span class="nav-dot" style="background:#ffc8b0"></span>
+    Waste &amp; Flow
+    <span class="nav-count" id="cnt-waste"></span>
+  </div>
+  <div class="nav-item" data-cat="quality" onclick="setFilter('quality',this)">
+    <span class="nav-dot" style="background:#d0c0f0"></span>
+    Quality
+    <span class="nav-count" id="cnt-quality"></span>
+  </div>
+  <div class="nav-item" data-cat="production" onclick="setFilter('production',this)">
+    <span class="nav-dot" style="background:#a8d0f8"></span>
+    Production System
+    <span class="nav-count" id="cnt-production"></span>
+  </div>
+  <div class="nav-item" data-cat="people" onclick="setFilter('people',this)">
+    <span class="nav-dot" style="background:#f8b8d0"></span>
+    People &amp; Culture
+    <span class="nav-count" id="cnt-people"></span>
+  </div>
+  <div class="nav-item" data-cat="standards" onclick="setFilter('standards',this)">
+    <span class="nav-dot" style="background:#a0d8b8"></span>
+    Standards &amp; Tools
+    <span class="nav-count" id="cnt-standards"></span>
+  </div>
+  <div class="nav-item" data-cat="mindset" onclick="setFilter('mindset',this)">
+    <span class="nav-dot" style="background:#f8e098"></span>
+    Mindset
+    <span class="nav-count" id="cnt-mindset"></span>
+  </div>
+</aside>
+
+<!-- ── MAIN ────────────────────────────────── -->
+<main class="main">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">日本のプロセスエンジニアリング</div>
+      <h1 class="hero-title">The <span>Living Glossary</span><br>of Japanese Process Wisdom</h1>
+      <p class="hero-desc">27 foundational concepts from the Toyota Production System, Lean Manufacturing, and Japanese management philosophy — each one a lens for seeing waste, flow, and improvement.</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-num">27</span>
+          <span class="hero-stat-label">Terms</span>
+        </div>
+        <div class="hero-divider"></div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">6</span>
+          <span class="hero-stat-label">Categories</span>
+        </div>
+        <div class="hero-divider"></div>
+        <div class="hero-stat">
+          <span class="hero-stat-num" id="learnedCount">0</span>
+          <span class="hero-stat-label">Learned</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-header">
+    <div class="view-label" id="viewLabel">All Terms</div>
+    <div class="result-count"><strong id="visibleCount">27</strong> terms shown · hover to peek · click to explore</div>
+  </div>
+
+  <div class="cards-container" id="grid"></div>
+</main>
+
+<!-- ── DETAIL PANEL ─────────────────────────── -->
+<div class="panel-backdrop" id="backdrop" onclick="closePanel()"></div>
+<div class="detail-panel" id="panel">
+  <div class="panel-hero" id="panelHero">
+    <button class="panel-close" onclick="closePanel()">✕</button>
+    <div class="panel-cat-badge" id="panelBadge"></div>
+    <div class="panel-kanji" id="panelKanji"></div>
+    <div class="panel-term" id="panelTerm"></div>
+    <div class="panel-romaji" id="panelRomaji"></div>
+    <div class="panel-meaning-chip" id="panelMeaning"></div>
+  </div>
+  <div class="panel-body">
+    <div class="panel-section">
+      <div class="panel-section-label">What it means</div>
+      <p id="panelDesc"></p>
+    </div>
+    <div class="panel-section" id="panelDiagramSection" style="display:none">
+      <div class="panel-section-label">Visual Model</div>
+      <div class="diagram-wrap" id="panelDiagram"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-section-label">Key Principles</div>
+      <div class="panel-key-points" id="panelPoints"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-section-label">Real-World Example</div>
+      <div class="panel-example-box" id="panelExample"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-section-label">Related Concepts</div>
+      <div class="panel-related" id="panelRelated"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   DATA
+═══════════════════════════════════════ */
+const CATS = {
+  waste:      { label:'Waste & Flow',       bg:'linear-gradient(135deg,#ff9a7a,#e8705a)',  badge:'#ffd8cc', ink:'#b8503a' },
+  quality:    { label:'Quality',            bg:'linear-gradient(135deg,#b090e8,#8060c0)',  badge:'#e8d8ff', ink:'#6040a0' },
+  production: { label:'Production System',  bg:'linear-gradient(135deg,#70b0f0,#4080d0)',  badge:'#cce4ff', ink:'#2060a8' },
+  people:     { label:'People & Culture',   bg:'linear-gradient(135deg,#f080b0,#d05088)',  badge:'#ffd0e8', ink:'#a03068' },
+  standards:  { label:'Standards & Tools',  bg:'linear-gradient(135deg,#60c898,#389870)',  badge:'#c0f0d8', ink:'#287850' },
+  mindset:    { label:'Mindset',            bg:'linear-gradient(135deg,#f0c840,#d0a020)',  badge:'#ffeea0', ink:'#8a6010' },
+};
+
+const CARD_BG = {
+  waste:      { front:'#fff6f2', kanji:'#e87858', badge:'#ffe4d8', badgeInk:'#b8503a' },
+  quality:    { front:'#f8f4ff', kanji:'#9070d0', badge:'#ede0ff', badgeInk:'#6040a0' },
+  production: { front:'#f2f8ff', kanji:'#5090d8', badge:'#daeeff', badgeInk:'#2060a8' },
+  people:     { front:'#fff2f7', kanji:'#d86090', badge:'#ffe0ee', badgeInk:'#a03068' },
+  standards:  { front:'#f2fff8', kanji:'#48a878', badge:'#d0f5e4', badgeInk:'#287850' },
+  mindset:    { front:'#fffdf0', kanji:'#c89820', badge:'#ffeea0', badgeInk:'#8a6010' },
+};
+
+const TERMS = [
+  // MINDSET
+  { id:'kaizen', kanji:'改善', romaji:'Kaizen', term:'Kaizen', meaning:'Change for better', cat:'mindset',
+    desc:'The philosophy of continuous, incremental improvement involving everyone — from executives to frontline workers. Small, daily changes compound into transformative results over time. Kaizen is both a mindset and a structured practice.',
+    points:['Every employee is empowered to identify and solve problems','Small improvements are safer and easier than large overhauls','Improvement never stops — there is always a better way','Combines individual creativity with team collaboration'],
+    example:'A factory floor worker notices that reaching for a specific wrench takes 8 seconds. She proposes moving the tool 30cm closer. After implementing, the whole team saves 15 minutes per shift — compounded across 250 workers, that\'s 62.5 hours per day.',
+    related:['PDCA','Gemba','Hansei','Yokoten'],
+    diagram: 'kaizen_wheel'
+  },
+  { id:'gemba', kanji:'現場', romaji:'Gemba', term:'Gemba', meaning:'The real place', cat:'mindset',
+    desc:'The actual location where value-creating work happens — the shop floor, the hospital ward, the construction site. True understanding comes only from direct observation at the Gemba, not from reports, dashboards, or boardrooms.',
+    points:['Problems can only be fully understood at the source','Leaders who visit Gemba regularly earn trust and insight','Observation must be objective, not just validating assumptions','"Go to Gemba" before drawing any conclusions'],
+    example:'A plant director reviews falling line efficiency data in her office and concludes it\'s a staffing issue. Her Gemba walk reveals the real cause: a conveyor belt misalignment no one reported because workers assumed it was intentional.',
+    related:['Genchi Genbutsu','Kaizen','Andon'],
+  },
+  { id:'hansei', kanji:'反省', romaji:'Hansei', term:'Hansei', meaning:'Self-reflection & acknowledgment', cat:'mindset',
+    desc:'Deep, sincere reflection on one\'s failures and shortcomings. Hansei is not a blame ritual — it is an honest acknowledgment that something went wrong, combined with a sincere commitment to never repeat it. Without Hansei, learning cannot occur.',
+    points:['Must acknowledge failure honestly — partial acknowledgment is insufficient','Focus on systemic causes, not personal blame','Follows every milestone, not just failures','Feeds directly into the next PDCA cycle'],
+    example:'After a delayed product launch, the Toyota team leader holds a Hansei session. Each member reflects on what assumptions they made that turned out wrong. No excuses are accepted — only honest reflection and committed countermeasures.',
+    related:['Kaizen','PDCA','Yokoten'],
+  },
+  { id:'genchi', kanji:'現地現物', romaji:'Genchi Genbutsu', term:'Genchi Genbutsu', meaning:'Go and see for yourself', cat:'mindset',
+    desc:'The discipline of making decisions based on direct observation of real conditions with real objects, not filtered through reports. A cornerstone of the Toyota Way — understanding requires physically being present at the source.',
+    points:['No second-hand information can substitute for direct observation','Verify every assumption by seeing the actual process','Bring the "actual thing" (genbutsu) into the analysis','Practice for all levels — including senior leadership'],
+    example:'An engineer investigating a weld defect doesn\'t study the defect report alone — she goes to the line, picks up the defective part, watches the weld process in real time, and identifies a coolant drip that no report mentioned.',
+    related:['Gemba','Kaizen','A3'],
+  },
+  // WASTE & FLOW
+  { id:'muda', kanji:'無駄', romaji:'Muda', term:'Muda', meaning:'Futility · Waste', cat:'waste',
+    desc:'Any activity that consumes resources — time, materials, energy, effort — without adding value from the customer\'s perspective. Toyota identified 7 types of Muda (TIM WOOD): Transport, Inventory, Motion, Waiting, Overproduction, Overprocessing, Defects.',
+    points:['Type 1 Muda: necessary but non-value-adding (currently unavoidable)','Type 2 Muda: pure waste — eliminate immediately','The 8th waste: unused human creativity and knowledge','Muda elimination is the core act of Lean thinking'],
+    example:'A worker walks 40 metres to fetch materials 20 times per shift. That\'s 800m of walking (Motion Muda) daily — worth eliminating by co-locating materials at point of use.',
+    related:['Muri','Mura','Value Stream','5S'],
+    diagram: 'timwood'
+  },
+  { id:'muri', kanji:'無理', romaji:'Muri', term:'Muri', meaning:'Unreasonableness · Overburden', cat:'waste',
+    desc:'Overburdening people or machines beyond their natural, sustainable capacity. Muri leads to breakdowns, burnout, safety incidents, and poor quality. It is often caused by poorly levelled scheduling (Mura) or unrealistic targets.',
+    points:['Applies to both people and machines equally','Creates a false sense of high output in the short term','Overburden accelerates wear, errors, and accidents','Eliminated through Heijunka and realistic capacity planning'],
+    example:'A stamping machine rated for 8 hours of operation is scheduled for 14 hours to meet a rushed order. The result: two tool breakages and a 3-day production halt that costs far more than the overtime saved.',
+    related:['Muda','Mura','Heijunka'],
+  },
+  { id:'mura', kanji:'斑', romaji:'Mura', term:'Mura', meaning:'Unevenness · Irregularity', cat:'waste',
+    desc:'Inconsistency and unevenness in workflow, production volume, or quality. Mura causes oscillating cycles of overburden (Muri) and waste (Muda) — the root of most scheduling inefficiencies. Heijunka is the antidote.',
+    points:['Irregular demand creates both feast and famine in the process','Mura in one stage ripples downstream as variability','Level the schedule before trying to speed it up','Mura is often driven by batch thinking and month-end rushes'],
+    example:'A bakery makes 800 loaves Monday, 200 Tuesday, 600 Wednesday. Staff are overworked then idle, ovens run hot then cold. By levelling to 500 per day (Heijunka), quality stabilises and overtime vanishes.',
+    related:['Muda','Muri','Heijunka','Kanban'],
+  },
+  { id:'vstream', kanji:'価値流', romaji:'Baryū Mapping', term:'Value Stream', meaning:'The flow of value', cat:'waste',
+    desc:'The complete sequence of steps — both value-adding and non-value-adding — required to transform a raw material or concept into a delivered product or service. Value Stream Mapping (VSM) visualises this end-to-end flow to expose waste.',
+    points:['Map the current state honestly, including all wait times','Identify value-adding vs. non-value-adding steps','Design the future state with waste removed','Lead Time vs. Process Time ratio reveals waste potential'],
+    example:'A VSM of an insurance claim process reveals 14 process steps totalling 2.5 hours of work time — but a lead time of 12 days. 98% of the time the claim is simply waiting. Eliminating handoff queues reduces lead time to 2 days.',
+    related:['Muda','Takt Time','Kanban'],
+  },
+  // QUALITY
+  { id:'pokayoke', kanji:'ポカヨケ', romaji:'Poka-Yoke', term:'Poka-Yoke', meaning:'Mistake-proofing', cat:'quality',
+    desc:'Design mechanisms that make errors physically impossible, or make them immediately visible the moment they occur. Coined by Shigeo Shingo. The goal is to remove the opportunity for human error, not to rely on human vigilance.',
+    points:['Prevention type: stops defects from occurring','Detection type: catches defects before they pass downstream','Best solutions are simple, inexpensive, and reliable','Aim for zero defects, not acceptable defect rates'],
+    example:'A surgical tray has custom-moulded cutouts for each instrument. If any instrument is missing at the end of an operation, the gap is immediately visible — preventing retained surgical items without extra checking effort.',
+    related:['Jidoka','Andon','Zero Defect','5S'],
+  },
+  { id:'jidoka', kanji:'自働化', romaji:'Jidoka', term:'Jidoka', meaning:'Automation with a human touch', cat:'quality',
+    desc:'Giving machines and people the ability to detect abnormalities and stop automatically. Unlike conventional automation, Jidoka embeds intelligence — the machine pauses, signals the issue, and separates human judgment from machine operation.',
+    points:['Stops the process to fix problems immediately — never passes defects','Distinguishes human work (judgment) from machine work (execution)','One worker can oversee multiple machines (enables Chaku-Chaku)','Defects are treated as information, not just waste'],
+    example:'A textile loom detects a broken warp thread and stops itself, illuminating the Andon board. The operator arrives within 60 seconds, replaces the thread, and restarts — versus a conventional loom producing metres of defective fabric undetected.',
+    related:['Andon','Poka-Yoke','Chaku-Chaku','OEE'],
+  },
+  { id:'oee', kanji:'総合効率', romaji:'Sōgō Kōritsu (OEE)', term:'OEE', meaning:'Overall Equipment Effectiveness', cat:'quality',
+    desc:'A composite metric measuring how effectively manufacturing equipment is utilised. OEE = Availability × Performance × Quality. World-class OEE is considered 85%. It reveals the "hidden factory" — capacity lost to downtime, slow cycles, and defects.',
+    points:['Availability: % of planned time the machine actually ran','Performance: actual output vs. maximum possible output','Quality: good units vs. total units produced','OEE < 60% typically indicates major improvement opportunity'],
+    example:'A machine runs 7 of 8 available hours (87.5% availability), at 90% of rated speed (90% performance), producing 96% good parts (96% quality). OEE = 87.5% × 90% × 96% = 75.6% — revealing 24.4% hidden capacity.',
+    related:['Jidoka','TPM','Heijunka'],
+  },
+  { id:'zerodefect', kanji:'無欠点', romaji:'Zero Defect', term:'Zero Defect', meaning:'Defect-free output', cat:'quality',
+    desc:'The principle that any level of defects is unacceptable — quality must be built into the process, not inspected in after the fact. Zero Defect challenges the "acceptable quality level" mindset by targeting prevention over detection.',
+    points:['Quality is free — defects are always more expensive than prevention','Source inspection is superior to final inspection','Every defect has a root cause that can be eliminated','Use Poka-Yoke and statistical process control to prevent recurrence'],
+    example:'Rather than accepting a 0.5% defect rate as standard, a medical device team traces each defect to its root cause using the 5-Why method, implementing successive Poka-Yoke mechanisms until the defect rate reaches zero for 18 consecutive months.',
+    related:['Poka-Yoke','Jidoka','5-Why'],
+  },
+  // PRODUCTION
+  { id:'kanban', kanji:'看板', romaji:'Kanban', term:'Kanban', meaning:'Signboard · Visual card', cat:'production',
+    desc:'A pull-based visual signalling system that authorises production or replenishment. Cards (physical or digital) flow upstream from consuming processes — work only begins when a downstream signal is received, aligning production with actual demand.',
+    points:['Pull, don\'t push — produce only what is consumed','Limits work-in-progress (WIP) to reduce overproduction','Visual nature makes abnormalities immediately visible','Two-bin and electronic Kanban are common implementations'],
+    example:'A machining cell uses a two-card Kanban system. When the downstream assembly area removes a bin of parts, they send the Kanban card back. Only then does machining produce a new batch — exactly 50 parts, no more.',
+    related:['JIT','Heijunka','Takt Time','Pull System'],
+  },
+  { id:'heijunka', kanji:'平準化', romaji:'Heijunka', term:'Heijunka', meaning:'Production levelling', cat:'production',
+    desc:'Smoothing the volume and variety of production over time to eliminate Mura. Rather than batching orders by type, Heijunka creates a repeating sequence of mixed production — reducing inventory, lead times, and the whiplash effect of demand variation.',
+    points:['Levels both volume (quantity) and variety (product mix)','Requires smaller batches and faster changeovers (SMED)','Creates a steady, predictable heartbeat for the supply chain','Reduces finished goods inventory and emergency capacity needs'],
+    example:'Instead of making 500 sedans Monday and 500 SUVs Tuesday, a factory produces alternating sequences of sedans and SUVs throughout both days — smoothing parts demand and enabling a leaner supply chain.',
+    related:['Mura','Takt Time','Kanban','SMED'],
+  },
+  { id:'takt', kanji:'タクト', romaji:'Takt Time', term:'Takt Time', meaning:'The heartbeat of production', cat:'production',
+    desc:'The maximum time allowed to produce one unit in order to meet customer demand. Derived from the German "Taktzeit" (beat time). Takt = Net Available Production Time ÷ Customer Demand Rate. It sets the rhythm the entire system must match.',
+    points:['Sets the pace — every process must sync to Takt','Faster cycle time than Takt = capacity surplus (potential waste)','Slower cycle time than Takt = bottleneck (Muri)','Recalculate Takt whenever demand or available time changes'],
+    example:'480 minutes available × 0.85 efficiency ÷ 240 units demanded = 1.7 minutes Takt Time. Every process step must complete in ≤1.7 minutes. Any station slower than this is a bottleneck requiring Kaizen attention.',
+    related:['Heijunka','Kanban','Cycle Time','OEE'],
+  },
+  { id:'andon', kanji:'行灯', romaji:'Andon', term:'Andon', meaning:'Paper lantern · Visual alert', cat:'production',
+    desc:'A visual management system — typically a lighted board or signal — displaying the real-time status of every production station. When a worker detects a problem, they pull the Andon cord (or press a button) to signal for help, pausing the line if needed.',
+    points:['Makes problems visible to the entire team in real time','Empowers workers to stop production — a radical act of trust','Problems must be resolved within a defined response time','Culture of "stop to fix" vs. "keep running and inspect later"'],
+    example:'At Toyota\'s Georgetown plant, pulling the Andon triggers a yellow light and a chime. A team leader arrives in under 60 seconds. If the problem cannot be resolved before the line segment moves, a red light stops the entire assembly line.',
+    related:['Jidoka','Poka-Yoke','Visual Management','Gemba'],
+  },
+  { id:'jit', kanji:'ジャストインタイム', romaji:'Just-in-Time (JIT)', term:'Just-in-Time', meaning:'Exactly when needed', cat:'production',
+    desc:'Producing and delivering the right item, in the right quantity, at exactly the right time — no sooner, no later. JIT eliminates inventory as a buffer by achieving near-perfect flow and pull. One pillar of the Toyota Production System.',
+    points:['Requires exceptional process reliability and short lead times','Exposes problems by removing inventory buffers intentionally','Demands close, responsive supplier relationships','JIT amplifies the impact of any disruption — resilience is critical'],
+    example:'A Toyota seat supplier delivers exactly 12 seats to the assembly line every 67 minutes — in the sequence the cars will be assembled. Zero warehouse. Zero inventory cost. Any delay immediately visible.',
+    related:['Kanban','Heijunka','Takt Time','Pull System'],
+  },
+  { id:'chaku', kanji:'着々', romaji:'Chaku-Chaku', term:'Chaku-Chaku', meaning:'Load-load · Steadily steadily', cat:'production',
+    desc:'A lean production method where a single operator flows through a multi-machine cell, loading each machine in sequence while previous machines process autonomously. The operator never waits — they always move forward, creating continuous motion.',
+    points:['Requires Jidoka — machines must auto-eject completed parts','U-shaped cells minimise operator walking distance','Operator cycle time = Takt Time when designed correctly','Separates human work from machine processing time'],
+    example:'An operator loads a CNC lathe (10 sec), walks 3m, loads a drill press (8 sec), walks 3m, loads a mill (9 sec), and returns to the lathe — now finished — to unload and reload. The circuit time is 58 seconds; three machines run simultaneously.',
+    related:['Jidoka','Takt Time','Shojinka','OEE'],
+  },
+  { id:'shojinka', kanji:'少人化', romaji:'Shojinka', term:'Shojinka', meaning:'Flexible workforce · Fewer people', cat:'production',
+    desc:'Designing production cells and cross-training workers so that output can be proportionally increased or decreased simply by adding or removing operators — without disrupting efficiency or quality.',
+    points:['Requires U-shaped or sequential cell layouts','Workers must be cross-trained across multiple stations','Standard work must be documented for every operator count','Enables lean response to demand changes without waste'],
+    example:'A circuit board assembly cell normally staffed with 4 workers produces 400 units/shift. On a slow demand day, 2 workers cover 2 machines each (Chaku-Chaku style) and produce 200 units — at the same efficiency, half the labour cost.',
+    related:['Chaku-Chaku','Takt Time','Heijunka'],
+  },
+  // PEOPLE & CULTURE
+  { id:'nemawashi', kanji:'根回し', romaji:'Nemawashi', term:'Nemawashi', meaning:'Tending roots before transplanting', cat:'people',
+    desc:'The practice of informally consulting all key stakeholders before formally proposing a change. Like preparing the soil before transplanting a tree, Nemawashi builds invisible consensus — so formal decisions are foregone conclusions, not contested debates.',
+    points:['Prevents surprises in formal meetings by resolving concerns early','Requires patience — but accelerates overall decision implementation','Builds genuine buy-in vs. forced compliance','The "ringi" system is the formal counterpart to Nemawashi'],
+    example:'A supply chain manager wants to switch to a new logistics provider. Over 3 weeks, she individually discusses the idea with finance, operations, and quality — addressing each concern privately. The formal proposal meeting lasts 12 minutes and passes unanimously.',
+    related:['Ringi','Hoshin Kanri','Obeya'],
+  },
+  { id:'ringi', kanji:'稟議', romaji:'Ringi', term:'Ringi', meaning:'Decision by consensus circulation', cat:'people',
+    desc:'A formal decision-making system in which a written proposal (Ringi-sho) physically circulates through all relevant stakeholders for review and stamp of approval before implementation. Creates accountability, traceability, and shared ownership.',
+    points:['Each approver adds their personal seal (hanko) — a commitment, not just a signature','Proposals must be clear enough to survive circulation without verbal explanation','The trail of approvals creates organisational memory','Most effective when preceded by Nemawashi'],
+    example:'A manufacturing change order is written up as a Ringi document. It moves through engineering, quality, procurement, and finance — each department head adds their seal. The document is then archived, creating a complete decision audit trail.',
+    related:['Nemawashi','Hoshin Kanri'],
+  },
+  { id:'yokoten', kanji:'横展', romaji:'Yokoten', term:'Yokoten', meaning:'Horizontal knowledge deployment', cat:'people',
+    desc:'The systematic sharing of successful improvements, best practices, and lessons learned across teams, departments, or facilities. Yokoten multiplies the value of every Kaizen event and prevents redundant problem-solving.',
+    points:['Successful Kaizen at one site must be proactively shared, not waited for','Requires structured communication channels across the organisation','Adapted, not blindly copied — local conditions must be considered','Yokoten failure means every team solves the same problems independently'],
+    example:'Line 4 eliminates a recurring jig alignment defect using a simple custom bracket. Yokoten ensures all 8 lines using the same jig receive the bracket modification within 5 working days — preventing the defect from ever occurring elsewhere.',
+    related:['Kaizen','Hansei','A3','Obeya'],
+  },
+  { id:'obeya', kanji:'大部屋', romaji:'Obeya', term:'Obeya', meaning:'Big room · War room', cat:'people',
+    desc:'A large, dedicated room where cross-functional project or product teams co-locate throughout development. Walls display visual plans, real-time metrics, issues, and decisions — enabling rapid face-to-face collaboration and eliminating communication delay.',
+    points:['Walls covered with A3s, VSMs, schedules, and KPIs','Daily or weekly team meetings at the wall — standing, visual, fast','Reduces email chains and misalignment between functions','Obeya thinking can be implemented digitally in remote teams'],
+    example:'During the development of a new Toyota model, engineers, designers, suppliers, and cost planners share one Obeya. Any issue that arises is posted on the wall by 9am and resolved by noon — compressing an 18-month development cycle.',
+    related:['A3','Hoshin Kanri','Visual Management'],
+  },
+  // STANDARDS & TOOLS
+  { id:'5s', kanji:'5S', romaji:'Go-Esu (5S)', term:'5S', meaning:'Sort · Set · Shine · Standardise · Sustain', cat:'standards',
+    desc:'A workplace organisation methodology that creates clean, orderly, visually managed environments. Each S builds on the last: remove clutter, organise what remains, clean everything, codify the standards, then sustain through daily discipline.',
+    points:['Seiri (Sort): eliminate everything not needed right now','Seiton (Set): a place for everything, everything in its place','Seiso (Shine): cleaning is inspection — find problems through cleanliness','Seiketsu (Standardise): make the good state the default','Shitsuke (Sustain): discipline through audits and culture'],
+    example:'A hospital storeroom 5S event: 40% of items are red-tagged and removed (Seiri), remaining supplies are labelled and shadow-boarded (Seiton), shelves scrubbed and floor-marked (Seiso), a photo standard posted (Seiketsu), and weekly audits scheduled (Shitsuke). Restocking time drops 60%.',
+    related:['Muda','Visual Management','Kaizen','Poka-Yoke'],
+    diagram: 'house_5s'
+  },
+  { id:'pdca', kanji:'改善循環', romaji:'PDCA Cycle', term:'PDCA Cycle', meaning:'Plan · Do · Check · Act', cat:'standards',
+    desc:'The iterative four-phase scientific method for continuous improvement. Developed by Shewhart, popularised by Deming in post-war Japan. Each complete cycle deepens understanding and tightens the standard.',
+    points:['Plan: define the problem, analyse root cause, design countermeasure','Do: test on small scale first — never change everything at once','Check: measure results against prediction — be honest about gaps','Act: standardise success, or restart with revised hypothesis'],
+    example:'A software team planning to reduce bug escape rate: Plan (identify top 3 root causes via 5-Why). Do (add peer review for those bug types only). Check (track escape rate for 2 sprints). Act (roll out peer review process-wide as new standard).',
+    related:['Kaizen','A3','Hoshin Kanri','Hansei'],
+    diagram: 'pdca_circle'
+  },
+  { id:'hoshin', kanji:'方針管理', romaji:'Hoshin Kanri', term:'Hoshin Kanri', meaning:'Policy deployment · Compass management', cat:'standards',
+    desc:'A strategic planning and execution methodology that cascades organisational goals through all levels via "catchball" — iterative top-down/bottom-up dialogue that builds genuine alignment and commitment rather than imposed targets.',
+    points:['True north goals → breakthrough objectives → annual targets','Catchball: managers and teams negotiate and refine targets together','X-Matrix: one-page visual of goals, priorities, metrics, and owners','Monthly review cycles detect drift and enable early correction'],
+    example:'A CEO sets a 3-year True North: 50% reduction in customer-reported defects. Through Hoshin Kanri, each plant, team leader, and cell establishes their own contribution targets. Every monthly X-Matrix review reveals which teams are on track — and why others are not.',
+    related:['PDCA','A3','Kaizen','Obeya'],
+  },
+  { id:'a3', kanji:'A3レポート', romaji:'A3 Report', term:'A3 Report', meaning:'One-page structured thinking', cat:'standards',
+    desc:'A problem-solving and communication tool confined to a single A3-sized sheet of paper. The space constraint forces rigorous, clear thinking. An A3 tells the complete story of a problem: background, current state, root cause, countermeasures, and results.',
+    points:['Forces distillation — if you can\'t fit it on one page, the thinking isn\'t clear enough','Follows PDCA structure on a single sheet','Used for problem-solving, proposals, and status reporting','The process of writing the A3 is as valuable as the document itself'],
+    example:'A quality engineer writes a complete A3 to address recurring weld porosity defects: the background, a Pareto chart of defect types, a fishbone root-cause diagram, 3 countermeasures with owners and dates, and a results graph — all on one A3 sheet pinned in the Obeya.',
+    related:['PDCA','Hoshin Kanri','Obeya','Yokoten'],
+  },
+];
+
+/* ═══════════════════════════════════════
+   SVG DIAGRAMS
+═══════════════════════════════════════ */
+const DIAGRAMS = {
+  pdca_circle: `
+    <div class="diagram-title">PDCA — The Improvement Wheel</div>
+    <svg viewBox="0 0 200 200" width="180" height="180">
+      <defs>
+        <filter id="ds"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/></filter>
+      </defs>
+      <!-- segments -->
+      <path d="M100,100 L100,20 A80,80 0 0,1 180,100 Z" fill="#a0d0f8" filter="url(#ds)"/>
+      <path d="M100,100 L180,100 A80,80 0 0,1 100,180 Z" fill="#b0e8c0" filter="url(#ds)"/>
+      <path d="M100,100 L100,180 A80,80 0 0,1 20,100 Z" fill="#f8d0a0" filter="url(#ds)"/>
+      <path d="M100,100 L20,100 A80,80 0 0,1 100,20 Z" fill="#e8b0c8" filter="url(#ds)"/>
+      <!-- labels -->
+      <text x="128" y="68" text-anchor="middle" font-family="Abril Fatface" font-size="13" fill="#2060a8">P</text>
+      <text x="135" y="80" text-anchor="middle" font-family="Karla" font-size="9" fill="#2060a8">PLAN</text>
+      <text x="153" y="128" text-anchor="middle" font-family="Abril Fatface" font-size="13" fill="#287850">D</text>
+      <text x="153" y="140" text-anchor="middle" font-family="Karla" font-size="9" fill="#287850">DO</text>
+      <text x="72" y="155" text-anchor="middle" font-family="Abril Fatface" font-size="13" fill="#8a6010">C</text>
+      <text x="72" y="167" text-anchor="middle" font-family="Karla" font-size="9" fill="#8a6010">CHECK</text>
+      <text x="47" y="105" text-anchor="middle" font-family="Abril Fatface" font-size="13" fill="#a03068">A</text>
+      <text x="47" y="117" text-anchor="middle" font-family="Karla" font-size="9" fill="#a03068">ACT</text>
+      <!-- centre -->
+      <circle cx="100" cy="100" r="28" fill="white" filter="url(#ds)"/>
+      <text x="100" y="97" text-anchor="middle" font-family="Noto Serif JP" font-size="14" fill="#c47a52">改善</text>
+      <text x="100" y="111" text-anchor="middle" font-family="Karla" font-size="8" fill="#9c8878">CYCLE</text>
+      <!-- arrow -->
+      <path d="M100,16 Q112,10 118,18" stroke="#5c4a3f" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+      <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5c4a3f"/></marker></defs>
+    </svg>`,
+  timwood: `
+    <div class="diagram-title">7 Types of Muda (TIM WOOD)</div>
+    <svg viewBox="0 0 260 120" width="240" height="110">
+      ${['T','I','M','W','O','O','D'].map((l,i)=>{
+        const labels = ['Transport','Inventory','Motion','Waiting','Overproduction','Overprocessing','Defects'];
+        const colors = ['#ffc8b0','#e8d0f8','#b8d8f8','#f8d8a0','#c8f0d8','#f8c8e0','#f8b8b8'];
+        const inks   = ['#b85030','#7050a8','#3060a8','#a07020','#308050','#a03868','#a83030'];
+        const x = 18 + i*35;
+        return `<rect x="${x}" y="10" width="28" height="40" rx="6" fill="${colors[i]}"/>
+          <text x="${x+14}" y="35" text-anchor="middle" font-family="Abril Fatface" font-size="16" fill="${inks[i]}">${l}</text>
+          <text x="${x+14}" y="66" text-anchor="middle" font-family="Karla" font-size="7" fill="#5c4a3f" transform="rotate(-35,${x+14},66)">${labels[i]}</text>`;
+      }).join('')}
+    </svg>`,
+  house_5s: `
+    <div class="diagram-title">The 5S House</div>
+    <svg viewBox="0 0 200 170" width="190" height="160">
+      <!-- roof -->
+      <polygon points="100,10 180,60 20,60" fill="#f8d0e0" stroke="#e890b8" stroke-width="1.5"/>
+      <text x="100" y="46" text-anchor="middle" font-family="Abril Fatface" font-size="13" fill="#a03068">Shitsuke</text>
+      <text x="100" y="57" text-anchor="middle" font-family="Karla" font-size="8" fill="#a03068">Sustain</text>
+      <!-- body -->
+      <rect x="28" y="60" width="144" height="95" rx="0" fill="#fffdf0" stroke="#f0d070" stroke-width="1.5"/>
+      <!-- rows -->
+      ${[['Seiketsu','Standardise','#f8f0c0','#8a6010'],
+         ['Seiso','Shine','#d8f8e8','#287850'],
+         ['Seiton','Set in Order','#d0e8ff','#2060a8'],
+         ['Seiri','Sort','#ffe8d8','#b85030']].map((r,i)=>{
+        const y = 60 + i*24;
+        return `<rect x="28" y="${y}" width="144" height="23" fill="${r[2]}" stroke="rgba(0,0,0,.06)" stroke-width=".5"/>
+          <text x="44" y="${y+15}" font-family="Abril Fatface" font-size="11" fill="${r[3]}">${r[0]}</text>
+          <text x="120" y="${y+15}" font-family="Karla" font-size="9" fill="${r[3]}">${r[1]}</text>`;
+      }).join('')}
+      <!-- foundation -->
+      <rect x="20" y="155" width="160" height="12" rx="4" fill="#e0d0c8"/>
+      <text x="100" y="165" text-anchor="middle" font-family="Karla" font-size="8" font-weight="700" fill="#5c4a3f">FOUNDATION: Discipline &amp; Culture</text>
+    </svg>`,
+  kaizen_wheel: `
+    <div class="diagram-title">Kaizen — Continuous Improvement Loop</div>
+    <svg viewBox="0 0 200 120" width="190" height="115">
+      <defs><marker id="arrk" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a6010"/></marker></defs>
+      ${[['Observe','#ffe8d8','#b85030',30,30],
+         ['Analyse','#f8d8f0','#a03068',130,30],
+         ['Improve','#d8f8e8','#287850',130,80],
+         ['Standardise','#d0e8ff','#2060a8',30,80]].map(([label,bg,ink,x,y])=>
+        `<rect x="${x}" y="${y}" width="60" height="28" rx="8" fill="${bg}"/>
+         <text x="${x+30}" y="${y+18}" text-anchor="middle" font-family="Karla" font-size="10" font-weight="700" fill="${ink}">${label}</text>`
+      ).join('')}
+      <!-- arrows between boxes -->
+      <path d="M90,44 L130,44" stroke="#8a6010" stroke-width="1.5" fill="none" marker-end="url(#arrk)" stroke-dasharray="4,2"/>
+      <path d="M160,58 L160,80" stroke="#8a6010" stroke-width="1.5" fill="none" marker-end="url(#arrk)" stroke-dasharray="4,2"/>
+      <path d="M130,94 L90,94" stroke="#8a6010" stroke-width="1.5" fill="none" marker-end="url(#arrk)" stroke-dasharray="4,2"/>
+      <path d="M60,80 L60,58" stroke="#8a6010" stroke-width="1.5" fill="none" marker-end="url(#arrk)" stroke-dasharray="4,2"/>
+      <text x="100" y="65" text-anchor="middle" font-family="Noto Serif JP" font-size="16" fill="#c47a52" opacity=".35">改善</text>
+    </svg>`,
+};
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let activeFilter = 'all';
+let searchQ = '';
+let learned = new Set(JSON.parse(localStorage.getItem('kaizen_learned') || '[]'));
+
+function saveLearned() {
+  localStorage.setItem('kaizen_learned', JSON.stringify([...learned]));
+}
+
+/* ═══════════════════════════════════════
+   PETALS
+═══════════════════════════════════════ */
+(function spawnPetals() {
+  const layer = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const left = Math.random() * 100;
+    const delay = Math.random() * 18;
+    const dur = 10 + Math.random() * 14;
+    const drift = (Math.random() - .5) * 120;
+    const spin = (Math.random() > .5 ? 1 : -1) * (180 + Math.random() * 360);
+    const size = .5 + Math.random() * .8;
+    p.style.cssText = `left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;
+      --drift:${drift}px;--spin:${spin}deg;transform:scale(${size});`;
+    layer.appendChild(p);
+  }
+})();
+
+/* ═══════════════════════════════════════
+   RENDER CARDS
+═══════════════════════════════════════ */
+function renderCards() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const q = searchQ.toLowerCase();
+  const visible = TERMS.filter(t => {
+    const catOk = activeFilter === 'all' || t.cat === activeFilter;
+    const qOk = !q || t.term.toLowerCase().includes(q) ||
+      t.romaji.toLowerCase().includes(q) || t.meaning.toLowerCase().includes(q) ||
+      t.desc.toLowerCase().includes(q) || t.kanji.includes(q);
+    return catOk && qOk;
+  });
+
+  document.getElementById('visibleCount').textContent = visible.length;
+
+  if (!visible.length) {
+    const e = document.createElement('div');
+    e.className = 'empty-state';
+    e.innerHTML = `<span class="empty-kanji">？</span><span class="empty-text">No terms match "<em>${searchQ}</em>"</span>`;
+    grid.appendChild(e);
+    return;
+  }
+
+  visible.forEach((t, i) => {
+    const cb = CARD_BG[t.cat] || {};
+    const cat = CATS[t.cat] || {};
+    const isLearned = learned.has(t.id);
+    const card = document.createElement('div');
+    card.className = 'flip-card';
+    card.style.animationDelay = `${i * 0.04}s`;
+    card.dataset.id = t.id;
+
+    card.innerHTML = `
+      <div class="flip-inner">
+        <div class="flip-face flip-front" style="background:${cb.front||'#fff'}">
+          <div class="front-top">
+            <span class="card-cat-badge" style="background:${cb.badge};color:${cb.badgeInk}">${cat.label||t.cat}</span>
+            <button class="learn-btn ${isLearned?'learned':''}" title="${isLearned?'Unmark':'Mark as learned'}" onclick="toggleLearn(event,'${t.id}')">
+              ${isLearned?'✓':'○'}
+            </button>
+          </div>
+          <div class="front-kanji" style="color:${cb.kanji}">${t.kanji}</div>
+          <div class="front-bottom">
+            <div class="front-term">${t.term}</div>
+            <div class="front-romaji">${t.romaji}</div>
+          </div>
+          <div class="front-hint">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 .49-3.63"/></svg>
+            hover to peek · click to explore
+          </div>
+        </div>
+        <div class="flip-face flip-back" style="background:${cat.bg||'#eee'}">
+          <div class="back-meaning" style="color:rgba(255,255,255,.8)">"${t.meaning}"</div>
+          <div class="back-desc" style="color:white">${t.desc}</div>
+          <div class="back-cta" style="color:rgba(255,255,255,.75)">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Click for full detail
+          </div>
+        </div>
+      </div>`;
+
+    card.addEventListener('click', () => openPanel(t));
+    grid.appendChild(card);
+  });
+
+  updateProgress();
+  updateCounts();
+}
+
+/* ═══════════════════════════════════════
+   LEARN TOGGLE
+═══════════════════════════════════════ */
+function toggleLearn(e, id) {
+  e.stopPropagation();
+  if (learned.has(id)) learned.delete(id);
+  else learned.add(id);
+  saveLearned();
+  renderCards();
+}
+
+function updateProgress() {
+  const total = TERMS.length;
+  const cnt = [...learned].filter(id => TERMS.find(t=>t.id===id)).length;
+  document.getElementById('learnedLabel').textContent = `${cnt} / ${total}`;
+  document.getElementById('learnedCount').textContent = cnt;
+  document.getElementById('progressFill').style.width = `${(cnt/total)*100}%`;
+}
+
+/* ═══════════════════════════════════════
+   NAV COUNTS
+═══════════════════════════════════════ */
+function updateCounts() {
+  const cats = ['waste','quality','production','people','standards','mindset'];
+  cats.forEach(c => {
+    const el = document.getElementById('cnt-'+c);
+    if(el) el.textContent = TERMS.filter(t=>t.cat===c).length;
+  });
+}
+
+/* ═══════════════════════════════════════
+   FILTER
+═══════════════════════════════════════ */
+function setFilter(cat, el) {
+  activeFilter = cat;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  const label = cat === 'all' ? 'All Terms' : (CATS[cat]?.label || cat);
+  document.getElementById('viewLabel').textContent = label;
+  renderCards();
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQ = e.target.value;
+  renderCards();
+});
+
+/* ═══════════════════════════════════════
+   DETAIL PANEL
+═══════════════════════════════════════ */
+function openPanel(t) {
+  const cat = CATS[t.cat] || {};
+  const cb = CARD_BG[t.cat] || {};
+
+  document.getElementById('panelHero').style.background = cat.bg || '#ccc';
+  document.getElementById('panelBadge').textContent = cat.label || t.cat;
+  document.getElementById('panelKanji').textContent = t.kanji;
+  document.getElementById('panelTerm').textContent = t.term;
+  document.getElementById('panelRomaji').textContent = t.romaji;
+  document.getElementById('panelMeaning').textContent = `"${t.meaning}"`;
+  document.getElementById('panelDesc').textContent = t.desc;
+  document.getElementById('panelExample').textContent = t.example;
+
+  // set accent for example box
+  document.getElementById('panelExample').style.borderLeftColor = cb.kanji || '#888';
+  document.getElementById('panelExample').style.background = cb.front || '#f5f5f5';
+
+  // Key points
+  const icons = ['🔑','💡','⚡','🎯','✨'];
+  const iconBgs = [cb.badge||'#eee'];
+  document.getElementById('panelPoints').innerHTML = (t.points||[]).map((pt,i)=>`
+    <div class="key-point">
+      <div class="key-point-icon" style="background:${cb.badge||'#eee'};color:${cb.badgeInk||'#666'}">${icons[i%5]}</div>
+      <span>${pt}</span>
+    </div>`).join('');
+
+  // Diagram
+  const diagSection = document.getElementById('panelDiagramSection');
+  const diagEl = document.getElementById('panelDiagram');
+  if (t.diagram && DIAGRAMS[t.diagram]) {
+    diagEl.innerHTML = DIAGRAMS[t.diagram];
+    diagSection.style.display = 'block';
+  } else {
+    diagSection.style.display = 'none';
+  }
+
+  // Related
+  document.getElementById('panelRelated').innerHTML = (t.related||[]).map(r=>`
+    <span class="related-tag" style="background:${cb.badge||'#eee'};color:${cb.badgeInk||'#666'};border-color:${cb.kanji||'#ccc'}" onclick="searchTerm('${r}')">${r}</span>
+  `).join('');
+
+  document.getElementById('backdrop').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePanel() {
+  document.getElementById('backdrop').classList.remove('open');
+  document.getElementById('panel').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function searchTerm(term) {
+  closePanel();
+  document.getElementById('searchInput').value = term;
+  searchQ = term.toLowerCase();
+  activeFilter = 'all';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector('.nav-item[data-cat="all"]').classList.add('active');
+  document.getElementById('viewLabel').textContent = 'All Terms';
+  renderCards();
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closePanel(); });
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+renderCards();
+</script>
+</body>
+</html>
